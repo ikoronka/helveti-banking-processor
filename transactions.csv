@@ -1,0 +1,7 @@
+id,type,amount,account
+1,deposit,1200,A100
+2,withdrawal,300,A100
+3,transfer,2200,A200
+4,withdrawal,50,A300
+5,deposit,5000,A200
+6,transfer,12000,A100
