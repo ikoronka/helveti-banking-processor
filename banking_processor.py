@@ -58,3 +58,16 @@ class TransactionProcessor:
         self._fee_calc = fee_calculator
         self.fees_collected: float = 0.0
         self.flagged: list[int] = []
+
+    def process(self, transaction: Transaction) -> None:
+        """Applies a single transaction, updating balance, fees, and flagged list."""
+        self.balances.setdefault(transaction.account, 0.0)
+        self._dispatch(transaction)
+        if transaction.amount > 10000:
+            logger.warning("Suspicious transaction: %d", transaction.id)
+            self.flagged.append(transaction.id)
+
+    def process_all(self, transactions: list[Transaction]) -> None:
+        """Processes a list of transactions in order."""
+        for t in transactions:
+            self.process(t)
