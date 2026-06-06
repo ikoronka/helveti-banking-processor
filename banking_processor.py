@@ -135,3 +135,13 @@ processor.process_all([
     for r in transactions
 ])
 TransactionReport(processor).generate()
+
+# %%
+ns = {}
+exec(open("instruction_script.py").read(), ns)
+
+assert processor.balances == ns["balances"], f"Balances mismatch: {processor.balances} != {ns['balances']}"
+assert processor.fees_collected == ns["fees_collected"], f"Fees mismatch: {processor.fees_collected} != {ns['fees_collected']}"
+assert processor.flagged == ns["flagged"], f"Flagged mismatch: {processor.flagged} != {ns['flagged']}"
+
+print("Validation passed: refactored output matches original exactly.")
