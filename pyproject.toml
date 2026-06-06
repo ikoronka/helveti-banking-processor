@@ -10,4 +10,5 @@ dependencies = [
 [dependency-groups]
 dev = [
     "jupytext>=1.19.3",
+    "pytest>=8.4.2",
 ]
