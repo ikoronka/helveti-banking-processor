@@ -33,3 +33,16 @@ class Transaction:
     type: TransactionType
     amount: float
     account: str
+
+
+# %%
+class FeeCalculator:
+    """Calculates transaction fees based on type and amount."""
+
+    def calculate(self, transaction_type: TransactionType, amount: float) -> float:
+        """Returns the fee for a given transaction type and amount."""
+        if transaction_type == TransactionType.WITHDRAWAL:
+            return 5.0 if amount > 1000 else 2.0
+        if transaction_type == TransactionType.TRANSFER:
+            return 25.0 if amount > 5000 else 10.0
+        return 0.0
