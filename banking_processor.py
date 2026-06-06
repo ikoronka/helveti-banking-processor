@@ -46,3 +46,15 @@ class FeeCalculator:
         if transaction_type == TransactionType.TRANSFER:
             return 25.0 if amount > 5000 else 10.0
         return 0.0
+
+
+# %%
+class TransactionProcessor:
+    """Applies transactions to account balances, tracking fees and flagged IDs."""
+
+    def __init__(self, balances: dict[str, float], fee_calculator: FeeCalculator) -> None:
+        """Initialises processor with starting balances and a fee calculator."""
+        self.balances = dict(balances)
+        self._fee_calc = fee_calculator
+        self.fees_collected: float = 0.0
+        self.flagged: list[int] = []
