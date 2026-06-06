@@ -106,3 +106,20 @@ class TransactionProcessor:
         else:
             logger.warning("Transfer rejected for %s", t.account)
             self.flagged.append(t.id)
+
+
+# %%
+class TransactionReport:
+    """Formats and outputs the end-of-run transaction summary."""
+
+    def __init__(self, processor: TransactionProcessor) -> None:
+        """Initialises report from a completed processor."""
+        self._processor = processor
+
+    def generate(self) -> None:
+        """Logs final balances, total fees collected, and flagged transaction IDs."""
+        logger.info("Balances:")
+        for account, balance in self._processor.balances.items():
+            logger.info("  %s: %s", account, balance)
+        logger.info("Fees collected: %s", self._processor.fees_collected)
+        logger.info("Flagged: %s", self._processor.flagged)
