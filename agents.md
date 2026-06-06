@@ -1,81 +1,113 @@
-# AI Collaboration Documentation
+# AGENTS.md — helveti-banking-processor
 
-This document describes how AI tools were used in this project, the collaboration methodology, and how outputs were validated. It serves as the working source for the AI Usage Documentation section of the final notebook.
+## Project
 
----
+University individual assignment — **Focus A: Structured Python**.
+Refactor a procedural banking transaction processor into a clean OOP solution.
 
-## Role of AI
-
-AI (Claude, via Claude Code CLI) acted as a **pair coder and design sounding board** — not as an author.
-
-Specifically used for:
-- Architecting the OOP decomposition before writing any code
-- Generating class scaffolding and method implementations
-- Identifying edge cases in the original script's logic
-- Drafting notebook markdown sections (reviewed and rewritten as needed)
-- Explaining tradeoffs between design options
-
-AI was not used as a black box. Every generated output was read, understood, and validated against the original script before being accepted.
+**Submit:** `banking_processor.ipynb` + `transactions.csv`
 
 ---
 
-## Prompting Strategy
+## Architecture
 
-### Principle
-Prompts were iterative and constraint-driven. Rather than asking for a complete solution upfront, each prompt targeted one concern and explicitly stated what to avoid (e.g. "no abstract base classes", "no over-engineering").
+Five classes, one responsibility each:
 
-### Example Prompts
-
-**1 — Architecture exploration (before writing code)**
-> "I need to refactor this procedural banking script into OOP. The requirements say single responsibility, type hints, logging instead of print, and it must be extensible. What classes would you introduce and why? Don't write code yet."
-
-*Why this works:* Forces a design discussion before implementation. The word "yet" prevents premature code generation and keeps the response evaluable without running anything.
-
-**2 — Constrained implementation**
-> "Implement FeeCalculator as a class. It should only know about fee rules — no balance logic, no logging. Use type hints and a one-line docstring. Keep it under 20 lines."
-
-*Why this works:* Tight scope prevents scope creep. Length constraint enforces simplicity. The explicit boundary ("no balance logic") tests whether the model respects the agreed architecture.
-
-**3 — Validation-first**
-> "Write a validation cell that runs the original script and the refactored processor on the same input, then asserts that final balances, total fees collected, and flagged transaction IDs are identical. Fail loudly if they differ."
-
-*Why this works:* Asking for assertions rather than just print output means correctness is machine-verified, not eyeballed.
-
----
-
-## Orchestration & Timing
-
-| Stage | AI Usage |
+| Class | Role |
 |---|---|
-| Pre-coding | Architecture design, class responsibility mapping, workflow setup (jupytext) |
-| Implementation | Per-class code generation, reviewed before each commit |
-| Validation | Assertion cell design, edge case identification |
-| Documentation | Notebook markdown drafts, AI log synthesis |
+| `TransactionType` | Enum: `DEPOSIT`, `WITHDRAWAL`, `TRANSFER` |
+| `Transaction` | Dataclass — data container, zero logic |
+| `FeeCalculator` | Fee rules only — returns fee given type + amount |
+| `TransactionProcessor` | Applies transactions, updates balances, tracks fees + flagged |
+| `TransactionReport` | Formats and outputs the end-of-run summary |
 
-AI was involved from the first session. Design decisions were made collaboratively before any code was written, which avoided mid-implementation rework.
-
----
-
-## Validation of AI Outputs
-
-Every AI-generated class was validated by:
-1. **Reading it line by line** against the original script to verify logic parity
-2. **Running the validation cell** — which asserts exact output equality
-3. **Checking edge cases manually**: insufficient funds, duplicate flagging, unknown transaction types
-
-The validation cell (`assert original == refactored`) is the machine-verifiable proof that the refactor did not alter behaviour.
+- Use Python's `logging` module — no bare `print()` in business logic
+- Type hints on all function signatures
+- One-line docstrings on all classes and public methods
+- No abstract base classes, no factories, no patterns not required by the task
 
 ---
 
-## Limitations Encountered
+## Workflow
 
-*(Updated as the project progresses — see `ai_log.md` for raw notes)*
+Source of truth is `banking_processor.py` in jupytext percent format (`# %%` cell markers).
+The `.ipynb` is **generated output** — git-ignored. Only `.py` files are tracked.
 
-- First architecture draft suggested abstract base classes which added complexity without benefit for this scope — rejected and redirected to flat class hierarchy
-- AI occasionally generated comments that described *what* code does rather than *why* — removed per project code standards
+One-time setup:
+```bash
+pip install jupytext
+```
+
+Convert to notebook for submission:
+```bash
+jupytext --to notebook banking_processor.py
+```
+
+Sync after edits to either file:
+```bash
+jupytext --sync banking_processor.py
+```
 
 ---
 
-## Reflection
+## Commit Protocol
 
-*(To be completed at end of project)*
+One logical unit per commit. Use conventional commit format:
+
+```
+feat: add TransactionType enum and Transaction dataclass
+feat: implement FeeCalculator with withdrawal and transfer rules
+feat: implement TransactionProcessor with balance updates and flagging
+feat: add TransactionReport summary output
+test: add validation cell asserting parity with original script
+docs: add notebook markdown sections 1–3
+docs: complete results, reflection, and AI usage sections
+```
+
+**When to commit:**
+- After each class is written and manually verified
+- After the validation cell passes (original output == refactored output)
+- After each notebook section is written
+- Never batch multiple classes or sections into one commit
+
+---
+
+## Notebook Sections (mandatory structure)
+
+| # | Section | Content |
+|---|---|---|
+| 1 | Problem Framing | What the original script does wrong, what the refactor achieves |
+| 2 | Data Understanding | Load CSV, show transactions, describe starting balances |
+| 3 | Method / Approach | Justify the 5-class design, explain each responsibility |
+| 4 | Implementation | The actual classes — clean, typed, docstrings |
+| 5 | Results, Validation & Robustness | Run original + refactored, assert identical outputs |
+| 6 | Interpretation & Critical Reflection | Tradeoffs, limitations, what changes at scale |
+| 7 | AI Usage Documentation | Synthesised from `ai_log.md` — see subsections below |
+
+**Section 7 subsections (mandatory):**
+Role of AI · Prompting Strategy (≥2 example prompts) · Orchestration & Timing · Validation of AI Outputs · Limitations of AI · Reflection
+
+---
+
+## CSV Dataset
+
+`transactions.csv` holds the 6 transactions — this is the submission dataset.
+Starting balances stay hardcoded in the notebook (they are initial state, not transaction data).
+
+Notebook loads data with:
+```python
+import pandas as pd
+transactions = pd.read_csv("transactions.csv").to_dict("records")
+```
+
+---
+
+## AI Log Rule
+
+After every session where AI generated or significantly modified code, append an entry to `ai_log.md`:
+- Date and what was worked on
+- Prompts used (verbatim or close paraphrase)
+- What was accepted vs. changed and why
+- Any place where AI output was wrong, incomplete, or needed correction
+
+`ai_log.md` is gitignored — local session notes only. It feeds into `ai_documentation.md` and notebook Section 7.

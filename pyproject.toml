@@ -1,0 +1,13 @@
+[project]
+name = "helveti-banking-processor"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.9"
+dependencies = [
+    "pandas>=2.3.3",
+]
+
+[dependency-groups]
+dev = [
+    "jupytext>=1.19.3",
+]
