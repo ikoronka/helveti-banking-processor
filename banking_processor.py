@@ -71,3 +71,38 @@ class TransactionProcessor:
         """Processes a list of transactions in order."""
         for t in transactions:
             self.process(t)
+
+    def _dispatch(self, t: Transaction) -> None:
+        """Routes a transaction to the appropriate handler by type."""
+        if t.type == TransactionType.DEPOSIT:
+            self.balances[t.account] += t.amount
+            logger.info("Deposit done for %s", t.account)
+        elif t.type == TransactionType.WITHDRAWAL:
+            self._process_withdrawal(t)
+        elif t.type == TransactionType.TRANSFER:
+            self._process_transfer(t)
+        else:
+            logger.warning("Unknown transaction type for %s", t.account)
+            self.flagged.append(t.id)
+
+    def _process_withdrawal(self, t: Transaction) -> None:
+        """Applies a withdrawal, flagging if funds are insufficient."""
+        if t.amount > self.balances[t.account]:
+            logger.warning("Insufficient funds for %s", t.account)
+            self.flagged.append(t.id)
+        else:
+            fee = self._fee_calc.calculate(t.type, t.amount)
+            self.balances[t.account] -= t.amount + fee
+            self.fees_collected += fee
+            logger.info("Withdrawal done for %s", t.account)
+
+    def _process_transfer(self, t: Transaction) -> None:
+        """Applies a transfer, flagging if funds are insufficient."""
+        fee = self._fee_calc.calculate(t.type, t.amount)
+        if self.balances[t.account] >= t.amount + fee:
+            self.balances[t.account] -= t.amount + fee
+            self.fees_collected += fee
+            logger.info("Transfer done for %s", t.account)
+        else:
+            logger.warning("Transfer rejected for %s", t.account)
+            self.flagged.append(t.id)
