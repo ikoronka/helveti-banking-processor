@@ -35,17 +35,17 @@ The `.ipynb` is **generated output** — git-ignored. Only `.py` files are track
 
 One-time setup:
 ```bash
-pip install jupytext
+uv sync --dev
 ```
 
 Convert to notebook for submission:
 ```bash
-jupytext --to notebook banking_processor.py
+uv run python3 -m jupytext --to notebook banking_processor.py
 ```
 
 Sync after edits to either file:
 ```bash
-jupytext --sync banking_processor.py
+uv run python3 -m jupytext --sync banking_processor.py
 ```
 
 ---
