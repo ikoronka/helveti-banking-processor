@@ -123,3 +123,15 @@ class TransactionReport:
             logger.info("  %s: %s", account, balance)
         logger.info("Fees collected: %s", self._processor.fees_collected)
         logger.info("Flagged: %s", self._processor.flagged)
+
+
+# %%
+processor = TransactionProcessor(
+    {"A100": 1000, "A200": 2500, "A300": 400},
+    FeeCalculator(),
+)
+processor.process_all([
+    Transaction(id=r["id"], type=TransactionType(r["type"]), amount=r["amount"], account=r["account"])
+    for r in transactions
+])
+TransactionReport(processor).generate()

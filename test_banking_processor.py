@@ -1,5 +1,6 @@
+import pandas as pd
 import pytest
-from banking_processor import FeeCalculator, Transaction, TransactionProcessor, TransactionType
+from banking_processor import FeeCalculator, Transaction, TransactionProcessor, TransactionReport, TransactionType
 
 
 class TestFeeCalculator:
@@ -100,3 +101,19 @@ class TestTransactionProcessor:
         ]
         self.proc.process_all(txns)
         assert self.proc.balances["A100"] == 1898.0  # 1000 + 1200 - 300 - 2
+
+
+class TestIntegration:
+    def test_full_run_matches_original(self):
+        processor = TransactionProcessor(
+            {"A100": 1000, "A200": 2500, "A300": 400},
+            FeeCalculator(),
+        )
+        raw = pd.read_csv("transactions.csv").to_dict("records")
+        processor.process_all([
+            Transaction(id=r["id"], type=TransactionType(r["type"]), amount=r["amount"], account=r["account"])
+            for r in raw
+        ])
+        assert processor.balances == {"A100": 1898.0, "A200": 5290.0, "A300": 348.0}
+        assert processor.fees_collected == 14.0
+        assert processor.flagged == [6, 6]
