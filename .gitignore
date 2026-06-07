@@ -1,4 +1,5 @@
 *.ipynb
+!banking_processor.ipynb
 .DS_Store
 __pycache__/
 *.pyc

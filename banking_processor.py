@@ -1,6 +1,8 @@
 # %% [markdown]
 # # Banking Transaction Processor
 # **Focus A: Structured Python** | Individual Assignment
+#
+# [github.com/ikoronka/helveti-banking-processor](https://github.com/ikoronka/helveti-banking-processor)
 
 # %%
 import logging
